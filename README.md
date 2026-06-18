@@ -7,6 +7,9 @@
 - [Training](#training)
 - [Evaluation](#grid-search-evaluation-for-linear-probing)
 - [Final Submission](#final-submission)
+- [Project Artifacts](#project-artifacts)
+- [Project Approach and Journey](#project-approach-and-journey)
+- [Competition Links and Leaderboard Details](#competition-links-and-leaderboard-details)
 - [Citation](#citation)
 
 ## Installation
@@ -96,9 +99,11 @@ Linear probing with best hyperparameters found in grid search, combining both tr
 
 ### Download Pre-trained Checkpoint
 
-**Important:** For best results, download our pre-trained checkpoint and place it at `./ibot_results/checkpoint0570.pth`
+**Important:** For best results, use our pre-trained checkpoint and place it at `./ibot_results/checkpoint0570.pth`
 
 📥 [**Download checkpoint0570.pth**](https://drive.google.com/file/d/1sQIt9aQD7hUMHGEM90ZYNJCM0Q86n1ur/view?usp=sharing)
+
+The checkpoint is also included in this repository at `artifacts/checkpoints/checkpoint0570.pth` and is tracked with Git LFS because it is larger than GitHub's normal file size limit.
 
 ### Running Predictions
 
@@ -163,6 +168,50 @@ python linear_probe_trainandval_and_predict.py \
     --extract_batch_size 128 \
     --output_dir ./submissions/sun397
 ```
+
+## Project Artifacts
+
+The final project materials are organized under `artifacts/`:
+
+```text
+artifacts/
+  checkpoints/
+    checkpoint0570.pth
+  presentation/
+    YellowSubmarine.pdf
+  report/
+    YellowSubmarine_Report.pdf
+  video/
+    Presentation Video Summary.md
+```
+
+## Project Approach and Journey
+
+This project studies self-supervised visual representation learning for fixed 96x96 image inputs using a frozen-backbone evaluation setup. The initial direction was a DINOv2-style pipeline because it combines strong ViT self-distillation ideas with iBOT-style token-level objectives. In practice, that path was difficult to downscale for the competition setting: the repository was complex, evaluation was expensive, hyperparameter tuning was hard at the available scale, and training repeatedly collapsed.
+
+The final system uses iBOT with a ViT-Small backbone of about 22M parameters and patch size 8. iBOT combines self-distillation with masked patch prediction, so the model learns both global class-token consistency and local patch-token structure. The training recipe used 2 global crops, 6 local crops, AdamW optimization, learning rate 0.0005, weight decay 0.04, teacher momentum 0.996, teacher temperature 0.04, gradient clipping 3.0, and 20 warmup epochs.
+
+Training ran on 2 NVIDIA A100 GPUs through NYU Abu Dhabi HPC resources. Each epoch took about 10 minutes, and the final run trained for about 590 epochs, roughly 100 hours total. Periodic frozen-backbone k-NN diagnostics showed improvement through late training and began to plateau around epoch 530, so the final submission used the epoch 570 checkpoint.
+
+After pretraining, the backbone was frozen and linear probes were tuned per dataset. The strongest probe settings were:
+
+| Dataset | Batch size | Learning rate | Weight decay |
+|---------|------------|---------------|--------------|
+| Dataset 1 / CUB-200 | 16 | 0.005 | 1e-5 |
+| Dataset 2 / miniImageNet | 512 | 0.02 | 1e-5 |
+| Dataset 3 / SUN397 | 128 | 0.01 | 1e-5 |
+
+The main lessons from the project were that iBOT's token-level supervision was much more stable in this constrained regime than the DINOv2 attempt, but fine-grained bird recognition remained difficult. Future improvements include adding bird-focused unlabeled data, using multi-scale or intermediate-layer features, and incorporating additional DINOv2-style stabilization ideas.
+
+## Competition Links and Leaderboard Details
+
+| Dataset | Kaggle challenge | Public score | Leaderboard detail |
+|---------|------------------|--------------|--------------------|
+| Dataset 1 / CUB-200 | [Fall 2025 Deep Learning Final Competition](https://www.kaggle.com/competitions/fall-2025-deep-learning-final-competition) | 0.39234 | `YellowSubmarine3`, rank 12 on the presentation leaderboard screenshot |
+| Dataset 2 / miniImageNet | [Fall 2025 DL Competition Part 2](https://www.kaggle.com/competitions/fall-2025-dl-competition-part-2) | 0.77569 | `YellowSubmarine3`, rank 4 on the presentation leaderboard screenshot |
+| Dataset 3 / SUN397 | [Fall 2025 Deep Learning Competition Part 3](https://www.kaggle.com/competitions/fall-2025-deep-learning-competition-part-3) | 0.52182 | `YellowSubmarine3`, rank 4 on the presentation leaderboard screenshot |
+
+Macro mean public score from the project report: `0.56328`.
 
 ## Citation
 
