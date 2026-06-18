@@ -101,9 +101,7 @@ Linear probing with best hyperparameters found in grid search, combining both tr
 
 **Important:** For best results, use our pre-trained checkpoint and place it at `./ibot_results/checkpoint0570.pth`
 
-📥 [**Download checkpoint0570.pth**](https://drive.google.com/file/d/1sQIt9aQD7hUMHGEM90ZYNJCM0Q86n1ur/view?usp=sharing)
-
-The checkpoint is also included in this repository at `artifacts/checkpoints/checkpoint0570.pth` and is tracked with Git LFS because it is larger than GitHub's normal file size limit.
+[**checkpoint0570.pth**](artifacts/checkpoints/checkpoint0570.pth) is included in this repository and is tracked with Git LFS because it is larger than GitHub's normal file size limit.
 
 ### Running Predictions
 
